@@ -9,12 +9,12 @@ export abstract class BaseEntity {
 	@PrimaryGeneratedColumn("uuid")
 	id: string;
 
-	@CreateDateColumn({ precision: 3 })
+	@CreateDateColumn({ name: "created_at", type: "timestamptz", precision: 3 })
 	createdAt: Date;
 
-	@UpdateDateColumn({ precision: 3 })
+	@UpdateDateColumn({ name: "updated_at", type: "timestamptz", precision: 3 })
 	updatedAt: Date;
 
-	@DeleteDateColumn({ precision: 3 })
+	@DeleteDateColumn({ name: "deleted_at", type: "timestamptz", precision: 3 })
 	deletedAt: Date | null;
 }
