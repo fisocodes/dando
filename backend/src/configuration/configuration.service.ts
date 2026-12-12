@@ -20,6 +20,14 @@ export class ConfigurationService {
 		return this._configService.get("APP_VERSION");
 	}
 
+	get authJwtSecret(): string {
+		return this._configService.get("AUTH_JWT_SECRET");
+	}
+
+	get authJwtTtlSeconds(): number {
+		return this._configService.get("AUTH_JWT_TTL_SECONDS");
+	}
+
 	get databaseHost(): string {
 		return this._configService.get("DATABASE_HOST");
 	}

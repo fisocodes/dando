@@ -14,6 +14,7 @@ async function bootstrap() {
 		.setTitle("Dando API reference")
 		.setDescription("Dando API reference")
 		.setVersion(configurationService.appVersion)
+		.addBearerAuth()
 		.build();
 
 	const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
