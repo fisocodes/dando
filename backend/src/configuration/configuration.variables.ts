@@ -29,6 +29,16 @@ export class ConfigurationVariables {
 	APP_VERSION!: string;
 
 	@IsString()
+	@MinLength(32)
+	AUTH_JWT_SECRET!: string;
+
+	@Type(() => Number)
+	@IsInt()
+	@Min(300)
+	@Max(900)
+	AUTH_JWT_TTL_SECONDS!: number;
+
+	@IsString()
 	@IsNotEmpty()
 	DATABASE_HOST!: string;
 

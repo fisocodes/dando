@@ -1,3 +1,4 @@
+import { CurrentUser } from "@nestjs/authentication";
 import {
 	Body,
 	Controller,
@@ -11,6 +12,7 @@ import {
 } from "@nestjs/common";
 import {
 	ApiBadRequestResponse,
+	ApiBearerAuth,
 	ApiConflictResponse,
 	ApiCreatedResponse,
 	ApiNoContentResponse,
@@ -27,6 +29,7 @@ import { UsersCrudService } from "./users-crud.service";
 
 @ApiTags("users")
 @ApiBadRequestResponse()
+@ApiBearerAuth()
 @Controller("users")
 export class UsersCrudController extends CrudController<
 	User,
@@ -43,6 +46,13 @@ export class UsersCrudController extends CrudController<
 	@ApiConflictResponse()
 	create(@Body() dto: UsersCreateDto): Promise<UsersCrudResponseDto> {
 		return this.crudService.create(dto);
+	}
+
+	@Get("me")
+	@ApiOkResponse({ type: UsersCrudResponseDto })
+	@ApiNotFoundResponse()
+	me(@CurrentUser() user: User): Promise<UsersCrudResponseDto> {
+		return this.crudService.read(user.id);
 	}
 
 	@Get(":id")

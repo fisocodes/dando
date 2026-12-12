@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { AuthenticationModule } from "../authentication/authentication.module";
 import { ConfigurationModule } from "../configuration/configuration.module";
 import { DatabaseModule } from "../database/database.module";
 import { MailerModule } from "../mailer/mailer.module";
@@ -14,6 +15,7 @@ import { UsersModule } from "../users/users.module";
 		MailerModule,
 		UsersModule,
 		OtpModule,
+		AuthenticationModule,
 	],
 })
 export class AppModule {}
