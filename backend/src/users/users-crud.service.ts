@@ -5,6 +5,7 @@ import { CrudService } from "../common/services/crud.service";
 import { UsersCreateDto } from "./dto/users-create.dto";
 import { UsersCrudResponseDto } from "./dto/users-crud-response.dto";
 import { UsersUpdateDto } from "./dto/users-update.dto";
+import { UserRole } from "./users.constants";
 import { User } from "./users.entity";
 
 @Injectable()
@@ -47,5 +48,11 @@ export class UsersCrudService extends CrudService<
 
 		const savedUser = await this.repository.save(userToUpdate);
 		return this.toResponse(savedUser);
+	}
+
+	async updateRole(id: string, role: UserRole): Promise<UsersCrudResponseDto> {
+		const userToUpdate = await this.findOrFail(id);
+		userToUpdate.role = role;
+		return this.toResponse(await this.repository.save(userToUpdate));
 	}
 }
