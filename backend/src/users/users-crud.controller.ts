@@ -15,6 +15,7 @@ import {
 	ApiBearerAuth,
 	ApiConflictResponse,
 	ApiCreatedResponse,
+	ApiForbiddenResponse,
 	ApiNoContentResponse,
 	ApiNotFoundResponse,
 	ApiOkResponse,
@@ -23,6 +24,7 @@ import {
 import { CrudController } from "../common/controllers/crud.controller";
 import { UsersCreateDto } from "./dto/users-create.dto";
 import { UsersCrudResponseDto } from "./dto/users-crud-response.dto";
+import { UsersRoleUpdateDto } from "./dto/users-role-update.dto";
 import { UsersUpdateDto } from "./dto/users-update.dto";
 import { User } from "./users.entity";
 import { UsersCrudService } from "./users-crud.service";
@@ -37,29 +39,40 @@ export class UsersCrudController extends CrudController<
 	UsersUpdateDto,
 	UsersCrudResponseDto
 > {
-	constructor(crudService: UsersCrudService) {
-		super(crudService);
+	constructor(private readonly _crudService: UsersCrudService) {
+		super(_crudService);
 	}
 
 	@Post()
 	@ApiCreatedResponse({ type: UsersCrudResponseDto })
 	@ApiConflictResponse()
 	create(@Body() dto: UsersCreateDto): Promise<UsersCrudResponseDto> {
-		return this.crudService.create(dto);
+		return this._crudService.create(dto);
 	}
 
 	@Get("me")
 	@ApiOkResponse({ type: UsersCrudResponseDto })
 	@ApiNotFoundResponse()
 	me(@CurrentUser() user: User): Promise<UsersCrudResponseDto> {
-		return this.crudService.read(user.id);
+		return this._crudService.read(user.id);
 	}
 
 	@Get(":id")
 	@ApiOkResponse({ type: UsersCrudResponseDto })
 	@ApiNotFoundResponse()
 	read(@Param("id", ParseUUIDPipe) id: string): Promise<UsersCrudResponseDto> {
-		return this.crudService.read(id);
+		return this._crudService.read(id);
+	}
+
+	@Patch(":id/role")
+	@ApiOkResponse({ type: UsersCrudResponseDto })
+	@ApiForbiddenResponse()
+	@ApiNotFoundResponse()
+	updateRole(
+		@Param("id", ParseUUIDPipe) id: string,
+		@Body() dto: UsersRoleUpdateDto,
+	): Promise<UsersCrudResponseDto> {
+		return this._crudService.updateRole(id, dto.role);
 	}
 
 	@Patch(":id")
@@ -70,7 +83,7 @@ export class UsersCrudController extends CrudController<
 		@Param("id", ParseUUIDPipe) id: string,
 		@Body() dto: UsersUpdateDto,
 	): Promise<UsersCrudResponseDto> {
-		return this.crudService.update(id, dto);
+		return this._crudService.update(id, dto);
 	}
 
 	@Delete(":id")
@@ -78,6 +91,6 @@ export class UsersCrudController extends CrudController<
 	@ApiNoContentResponse()
 	@ApiNotFoundResponse()
 	delete(@Param("id", ParseUUIDPipe) id: string): Promise<void> {
-		return this.crudService.delete(id);
+		return this._crudService.delete(id);
 	}
 }
