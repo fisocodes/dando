@@ -1,4 +1,5 @@
 import { CurrentUser } from "@nestjs/authentication";
+import { Can } from "@nestjs/authorization";
 import {
 	Body,
 	Controller,
@@ -27,6 +28,7 @@ import { UsersCrudResponseDto } from "./dto/users-crud-response.dto";
 import { UsersRoleUpdateDto } from "./dto/users-role-update.dto";
 import { UsersUpdateDto } from "./dto/users-update.dto";
 import { User } from "./users.entity";
+import { UsersPolicy } from "./users.policy";
 import { UsersCrudService } from "./users-crud.service";
 
 @ApiTags("users")
@@ -46,6 +48,7 @@ export class UsersCrudController extends CrudController<
 	@Post()
 	@ApiCreatedResponse({ type: UsersCrudResponseDto })
 	@ApiConflictResponse()
+	@Can(UsersPolicy, "create")
 	create(@Body() dto: UsersCreateDto): Promise<UsersCrudResponseDto> {
 		return this._crudService.create(dto);
 	}
@@ -53,6 +56,7 @@ export class UsersCrudController extends CrudController<
 	@Get("me")
 	@ApiOkResponse({ type: UsersCrudResponseDto })
 	@ApiNotFoundResponse()
+	@Can.Anyone()
 	me(@CurrentUser() user: User): Promise<UsersCrudResponseDto> {
 		return this._crudService.read(user.id);
 	}
@@ -60,6 +64,7 @@ export class UsersCrudController extends CrudController<
 	@Get(":id")
 	@ApiOkResponse({ type: UsersCrudResponseDto })
 	@ApiNotFoundResponse()
+	@Can(UsersPolicy, "read")
 	read(@Param("id", ParseUUIDPipe) id: string): Promise<UsersCrudResponseDto> {
 		return this._crudService.read(id);
 	}
@@ -68,6 +73,7 @@ export class UsersCrudController extends CrudController<
 	@ApiOkResponse({ type: UsersCrudResponseDto })
 	@ApiForbiddenResponse()
 	@ApiNotFoundResponse()
+	@Can(UsersPolicy, "update")
 	updateRole(
 		@Param("id", ParseUUIDPipe) id: string,
 		@Body() dto: UsersRoleUpdateDto,
@@ -79,6 +85,7 @@ export class UsersCrudController extends CrudController<
 	@ApiOkResponse({ type: UsersCrudResponseDto })
 	@ApiNotFoundResponse()
 	@ApiConflictResponse()
+	@Can(UsersPolicy, "update")
 	update(
 		@Param("id", ParseUUIDPipe) id: string,
 		@Body() dto: UsersUpdateDto,
@@ -90,6 +97,7 @@ export class UsersCrudController extends CrudController<
 	@HttpCode(204)
 	@ApiNoContentResponse()
 	@ApiNotFoundResponse()
+	@Can(UsersPolicy, "delete")
 	delete(@Param("id", ParseUUIDPipe) id: string): Promise<void> {
 		return this._crudService.delete(id);
 	}
