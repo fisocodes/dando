@@ -108,6 +108,9 @@ export class ConfigurationVariables {
 	REDIS_PORT!: number;
 
 	@IsEmail()
+	SEEDER_ADMIN_EMAIL!: string;
+
+	@IsEmail()
 	SMTP_FROM!: string;
 
 	@IsString()
