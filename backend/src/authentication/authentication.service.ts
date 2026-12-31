@@ -14,7 +14,7 @@ export class AuthenticationService {
 	) {}
 
 	async requestOtp(email: string): Promise<void> {
-		const foundUser = await this._usersService.findByEmail(email);
+		const foundUser = await this._usersService.readOne({ email });
 		if (!foundUser) return;
 
 		const otpCode = await this._otpService.create(foundUser.id);
@@ -25,7 +25,7 @@ export class AuthenticationService {
 	}
 
 	async verifyOtp(email: string, code: string): Promise<IssuedTokens> {
-		const foundUser = await this._usersService.findByEmail(email);
+		const foundUser = await this._usersService.readOne({ email });
 		if (!foundUser) throw new UnauthorizedException();
 
 		const codeIsValid = await this._otpService.verify(foundUser.id, code);
