@@ -1,6 +1,6 @@
 import { Expose } from "class-transformer";
 
-export abstract class CrudResponseDto {
+export abstract class RestResponseDto {
 	@Expose() id: string;
 	@Expose() createdAt: Date;
 	@Expose() updatedAt: Date;

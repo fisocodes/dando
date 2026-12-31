@@ -18,6 +18,6 @@ export class JwtProvider extends JwtBearerProvider<User> {
 	}
 
 	protected async validate({ sub }: JwtClaims): Promise<User | null> {
-		return sub ? this._usersService.findById(sub) : null;
+		return sub ? this._usersService.readOne({ id: sub }) : null;
 	}
 }
