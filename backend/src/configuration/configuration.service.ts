@@ -84,6 +84,10 @@ export class ConfigurationService {
 		return this._configService.get("REDIS_PORT");
 	}
 
+	get seederAdminEmail(): string {
+		return this._configService.get("SEEDER_ADMIN_EMAIL");
+	}
+
 	get smtpFrom(): string {
 		return this._configService.get("SMTP_FROM");
 	}

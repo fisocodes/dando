@@ -5,7 +5,7 @@ import {
 	NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { FindOptionsWhere, Repository } from "typeorm";
 import { MailerService } from "../mailer/mailer.service";
 import { UserRole } from "./users.constants";
 import { User } from "./users.entity";
@@ -17,6 +17,7 @@ export type CreateOneUserData = {
 
 export type UpdateOneUserData = Partial<CreateOneUserData>;
 export type ReadOneUserData = { id: string } | { email: string };
+export type ReadManyUsersData = FindOptionsWhere<User>;
 
 @Injectable()
 export class UsersService {
@@ -66,6 +67,10 @@ export class UsersService {
 		const foundUser = await this.readOne(data);
 		if (!foundUser) throw new NotFoundException();
 		return foundUser;
+	}
+
+	async readMany(data: ReadManyUsersData): Promise<User[]> {
+		return this._repository.findBy(data);
 	}
 
 	async updateOne(id: string, data: UpdateOneUserData): Promise<User> {

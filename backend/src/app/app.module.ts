@@ -6,6 +6,7 @@ import { DatabaseModule } from "../database/database.module";
 import { MailerModule } from "../mailer/mailer.module";
 import { OtpModule } from "../otp/otp.module";
 import { QueueModule } from "../queue/queue.module";
+import { SeederModule } from "../seeder/seeder.module";
 import { UsersModule } from "../users/users.module";
 
 @Module({
@@ -18,6 +19,7 @@ import { UsersModule } from "../users/users.module";
 		OtpModule,
 		AuthenticationModule,
 		AuthorizationModule,
+		SeederModule,
 	],
 })
 export class AppModule {}
