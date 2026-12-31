@@ -1,8 +1,8 @@
-import { Processor, WorkerHost } from "@nestjs/bullmq";
+import { OnWorkerEvent, Processor, WorkerHost } from "@nestjs/bullmq";
+import { Logger } from "@nestjs/common";
 import { Job } from "bullmq";
 import { createTransport, Transporter } from "nodemailer";
 import { render } from "react-email";
-
 import { ConfigurationService } from "../configuration/configuration.service";
 import {
 	MAILER_QUEUE,
@@ -16,6 +16,7 @@ import WelcomeTemplate from "./templates/welcome.template";
 @Processor(MAILER_QUEUE)
 export class MailerProcessor extends WorkerHost {
 	private readonly _transporter: Transporter;
+	private readonly _logger: Logger = new Logger(MailerProcessor.name);
 
 	constructor(private readonly _configurationService: ConfigurationService) {
 		super();
@@ -73,5 +74,17 @@ export class MailerProcessor extends WorkerHost {
 			text: `Welcome to Dando! You can now sign in with ${address}. You will receive a code each time, so you do not need a password.`,
 			to: address,
 		});
+	}
+
+	@OnWorkerEvent("failed")
+	onFailed(job: Job | undefined, error: Error): void {
+		const attempts = job?.opts.attempts ?? 1;
+		const message = `${job?.name} (${job?.id}) failed, attempt ${job?.attemptsMade} of ${attempts}: ${error.message}`;
+
+		if (job && job.attemptsMade < attempts) {
+			this._logger.warn(message);
+		} else {
+			this._logger.error(message, error.stack);
+		}
 	}
 }
