@@ -1,10 +1,12 @@
 import {
 	ConflictException,
 	Injectable,
+	Logger,
 	NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
+import { MailerService } from "../mailer/mailer.service";
 import { UserRole } from "./users.constants";
 import { User } from "./users.entity";
 
@@ -18,9 +20,12 @@ export type ReadOneUserData = { id: string } | { email: string };
 
 @Injectable()
 export class UsersService {
+	private readonly _logger = new Logger(UsersService.name);
+
 	constructor(
 		@InjectRepository(User)
 		private readonly _repository: Repository<User>,
+		private readonly _mailerService: MailerService,
 	) {}
 
 	private normalizeEmail(email: string): string {
@@ -35,12 +40,18 @@ export class UsersService {
 
 		if (existingUser) throw new ConflictException();
 
-		return this._repository.save(
+		const createdUser = await this._repository.save(
 			this._repository.create({
 				...data,
 				email: this.normalizeEmail(data.email),
 			}),
 		);
+
+		this._mailerService
+			.sendWelcome({ address: createdUser.email })
+			.catch((e) => this._logger.error("Could not queue welcome email", e));
+
+		return createdUser;
 	}
 
 	async readOne(data: ReadOneUserData): Promise<User | null> {

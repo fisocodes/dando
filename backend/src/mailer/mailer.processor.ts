@@ -4,8 +4,14 @@ import { createTransport, Transporter } from "nodemailer";
 import { render } from "react-email";
 
 import { ConfigurationService } from "../configuration/configuration.service";
-import { MAILER_QUEUE, MailerJob, MailerOtpJobData } from "./mailer.constants";
+import {
+	MAILER_QUEUE,
+	MailerJob,
+	MailerOtpJobData,
+	MailerWelcomeJobData,
+} from "./mailer.constants";
 import OtpTemplate from "./templates/otp.template";
+import WelcomeTemplate from "./templates/welcome.template";
 
 @Processor(MAILER_QUEUE)
 export class MailerProcessor extends WorkerHost {
@@ -28,6 +34,8 @@ export class MailerProcessor extends WorkerHost {
 		switch (job.name) {
 			case MailerJob.SEND_OTP:
 				return this.sendOtp(job.data as MailerOtpJobData);
+			case MailerJob.SEND_WELCOME:
+				return this.sendWelcome(job.data as MailerWelcomeJobData);
 			default:
 				throw new Error(`Unknown mailer job: ${job.name}`);
 		}
@@ -48,6 +56,21 @@ export class MailerProcessor extends WorkerHost {
 			html,
 			subject: "Your Dando sign-in code",
 			text: `Your sign-in code is ${code}`,
+			to: address,
+		});
+	}
+
+	private async sendWelcome({ address }: MailerWelcomeJobData): Promise<void> {
+		const html = await render(WelcomeTemplate({ address }));
+
+		await this._transporter.sendMail({
+			from: {
+				address: this._configurationService.smtpFrom,
+				name: this._configurationService.smtpFromName,
+			},
+			html,
+			subject: "Welcome to Dando!",
+			text: `Welcome to Dando! You can now sign in with ${address}. You will receive a code each time, so you do not need a password.`,
 			to: address,
 		});
 	}
